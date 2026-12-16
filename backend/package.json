@@ -1,0 +1,16 @@
+{
+  "name": "portfolio-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Content API, admin auth, uploads and server-side page rendering for the portfolio.",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch --env-file=../.env src/server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0",
+    "multer": "^2.5.0",
+    "sharp": "0.34.5"
+  }
+}

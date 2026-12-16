@@ -1,0 +1,35 @@
+# Production stack:  docker compose up -d --build   ->  http://localhost:8080
+#   site   http://localhost:8080/
+#   admin  http://localhost:8080/admin/   (password = ADMIN_PASSWORD in .env)
+services:
+  # Backend microservice (backend/): content API, admin auth, uploads, server-side rendering.
+  # Not published to the host: only reachable through nginx.
+  backend:
+    build:
+      context: .
+      target: backend
+    image: portfolio-backend:latest
+    container_name: portfolio-backend
+    env_file: .env
+    environment:
+      NODE_ENV: production
+    volumes:
+      - portfolio-data:/data # db.json + uploaded images
+    restart: unless-stopped
+
+  # nginx: static assets + admin SPA, reverse proxy to the backend.
+  web:
+    build:
+      context: .
+      target: web
+    image: portfolio-web:latest
+    container_name: portfolio-web
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  portfolio-data:

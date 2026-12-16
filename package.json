@@ -1,0 +1,23 @@
+{
+  "name": "portfolio",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Interactive designer & developer portfolio (Barba + GSAP + Locomotive Scroll) with an admin panel and a separate backend microservice.",
+  "scripts": {
+    "dev": "concurrently -k -n web,api -c cyan,magenta \"vite --host\" \"npm --prefix backend run dev\"",
+    "build": "vite build",
+    "preview": "vite preview --host --port 4173",
+    "setup": "npm install && npm --prefix backend install"
+  },
+  "dependencies": {
+    "@barba/core": "^2.10.3",
+    "@fontsource-variable/inter-tight": "^5.1.0",
+    "gsap": "^3.12.5",
+    "locomotive-scroll": "^4.1.4"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.0",
+    "vite": "^6.0.0"
+  }
+}
