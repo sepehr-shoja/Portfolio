@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite'
+import { copyFileSync, cpSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -9,7 +10,15 @@ const backend = process.env.BACKEND_URL || 'http://127.0.0.1:4000'
 // rendered by the backend (SSR), which also covers client-side (barba) navigations.
 const OWN = /^\/(@|src\/|node_modules\/|admin(\/|$)|favicon|images\/)/
 
-export default defineConfig({
+export default defineConfig(({ command, mode }) => ({
+  plugins: command === 'build' && mode === 'iis' ? [{
+    name: 'portfolio-iis-deploy-files',
+    writeBundle({ dir }) {
+      const source = path.join(root, 'deploy', 'iis')
+      copyFileSync(path.join(source, 'web.config'), path.join(dir, 'web.config'))
+      cpSync(path.join(source, 'public'), dir, { recursive: true })
+    },
+  }] : [],
   root: path.join(root, 'app'),
   publicDir: path.join(root, 'app', 'public'),
   appType: 'mpa',
@@ -44,4 +53,4 @@ export default defineConfig({
       },
     },
   },
-})
+}))

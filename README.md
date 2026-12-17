@@ -32,6 +32,12 @@ All content (`db.json`) and uploaded images live in the `portfolio-data` Docker 
 
 `.env` is git-ignored. Copy `.env.example` to `.env` on a new machine.
 
+## Build for the Windows VPS (IIS)
+
+Run `npm run build -- --mode iis` from the project root and publish the resulting `dist/` to the IIS site. This build includes `web.config`, `robots.txt`, `sitemap.xml`, and the Google Search Console ownership file alongside the frontend assets. Keep the ownership file at the site root and keep the existing IIS HTTPS bindings for `themozwork.art` and `www.themozwork.art`.
+
+Deploy the build output separately from the backend data directory and existing environment configuration. The build does not read or copy CMS content or uploads.
+
 ## Local development
 
 ```bash
