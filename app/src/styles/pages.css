@@ -33,7 +33,7 @@
 .home-header .row .flex-col h4 { line-height: 1.4; margin-bottom: 0; }
 .home-header .row .flex-col h4 span { display: block; }
 @media screen and (min-width: 721px) {
-  .home-header .row .flex-col h4 { position: relative; left: 10px; }
+  .home-header .row .flex-col { left: 10px; }
 }
 .home-header .get-height { height: 100vh; }
 .home-header .hanger { position: absolute; left: 0; top: 50%; transform: translateY(-50%); display: inline-block; }
