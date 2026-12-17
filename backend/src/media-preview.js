@@ -6,6 +6,7 @@ import { config } from './config.js'
 import { uploadDir } from './uploads.js'
 
 const MAX_DIMENSION = 1440
+const HERO_MAX_DIMENSION = 3840
 const MAX_INPUT_PIXELS = 100_000_000
 const cacheDir = path.join(config.dataDir, 'media-previews')
 const keyOf = (...parts) => createHash('sha256').update(JSON.stringify(parts)).digest('hex').slice(0, 32)
@@ -26,11 +27,11 @@ export function publicMedia(state) {
   const entries = new Map()
   const brand = String(state.settings.heroName || 'Portfolio').replace(/[\u0000-\u001f\u007f]/g, ' ').trim()
   const mark = [...brand].slice(0, 36).join('')
-  const preview = (url, watermark) => {
+  const preview = (url, watermark, hero = false) => {
     const name = uploadName(url)
     if (!name) return ''
-    const id = keyOf('media-v1', name, watermark)
-    entries.set(id, { name, watermark })
+    const id = keyOf(hero ? 'hero-media-v1' : 'media-v1', name, watermark)
+    entries.set(id, { name, watermark, hero })
     return `/media-preview/${id}.webp`
   }
   const item = (image) => ({ ...image, src: preview(image?.src, mark) })
@@ -41,17 +42,20 @@ export function publicMedia(state) {
     before: p.type === 'compare' ? item(p.before) : undefined,
     after: p.type === 'compare' ? item(p.after) : undefined,
   }))
-  const images = Object.fromEntries(Object.entries(state.images).map(([slot, src]) => [slot, preview(src, '')]))
+  const images = Object.fromEntries(Object.entries(state.images).map(([slot, src]) => [
+    slot,
+    slot === 'home.portrait' ? preview(src, mark || 'Portfolio', true) : preview(src, ''),
+  ]))
   projection = { images, projects, entries }
   lastState = state
   return projection
 }
 
-function watermark(width, height, label) {
+function watermark(width, height, label, hero) {
   const base = Math.min(width, height)
   if (!label || base < 64) return null
   const inset = Math.max(4, Math.round(base * 0.026))
-  const font = Math.max(8, Math.min(23, Math.round(base * 0.029)))
+  const font = Math.max(8, Math.min(hero ? 42 : 23, Math.round(base * 0.029)))
   const pad = Math.max(4, Math.round(font * 0.55))
   const boxWidth = Math.min(width - 2 * inset, Math.ceil([...label].length * font * 0.68) + 2 * pad)
   const boxHeight = font + 2 * pad
@@ -65,25 +69,29 @@ function watermark(width, height, label) {
   </svg>`)
 }
 
-async function render(original, target, label) {
+async function render(original, target, entry) {
   const image = sharp(original, { animated: true, limitInputPixels: MAX_INPUT_PIXELS })
   const meta = await image.metadata()
   const frames = meta.pages || 1
   const w = frames > 1 ? meta.width : meta.autoOrient?.width || meta.width
   const h = frames > 1 ? meta.pageHeight : meta.autoOrient?.height || meta.height
   if (!w || !h || w * h * frames > MAX_INPUT_PIXELS) throw Object.assign(new Error('Image is too large to preview'), { status: 422 })
-  const max = frames > 1 ? Math.min(1000, MAX_DIMENSION) : MAX_DIMENSION
-  const scale = Math.min(1, max / w, max / h)
+  const max = entry.hero ? HERO_MAX_DIMENSION : MAX_DIMENSION
+  const dimensionLimit = frames > 1 ? Math.min(1000, max) : max
+  const scale = Math.min(1, dimensionLimit / w, dimensionLimit / h)
   const width = Math.max(1, Math.round(w * scale))
   const height = Math.max(1, Math.round(h * scale))
   if (frames === 1) image.autoOrient()
   image.resize({ width, height, fit: 'fill' })
-  const mark = watermark(width, height, label)
+  const mark = watermark(width, height, entry.watermark, entry.hero)
   if (mark) image.composite([{ input: mark, gravity: 'northwest', tile: frames > 1 }])
   // WebP encoding omits EXIF, XMP and other source metadata by default.
   const temp = `${target}.${randomUUID()}.tmp`
   try {
-    await image.webp({ quality: 76, effort: 3 }).toFile(temp)
+    const encoding = entry.hero && frames === 1
+      ? { quality: 94, effort: 4, smartSubsample: true }
+      : { quality: 76, effort: 3 }
+    await image.webp(encoding).toFile(temp)
     await fs.rename(temp, target)
   } finally {
     await fs.rm(temp, { force: true })
@@ -94,7 +102,7 @@ async function cachedPreview(entry) {
   const original = path.join(uploadDir, entry.name)
   const stat = await fs.lstat(original)
   if (!stat.isFile()) throw Object.assign(new Error('Preview not found'), { status: 404 })
-  const key = keyOf('webp-v1', entry.name, entry.watermark, stat.size, stat.mtimeMs)
+  const key = keyOf(entry.hero ? 'hero-webp-v1' : 'webp-v1', entry.name, entry.watermark, stat.size, stat.mtimeMs)
   const target = path.join(cacheDir, `${key}.webp`)
   try {
     await fs.access(target)
@@ -106,7 +114,7 @@ async function cachedPreview(entry) {
 
   const work = queue.then(async () => {
     await fs.mkdir(cacheDir, { recursive: true })
-    await render(original, target, entry.watermark)
+    await render(original, target, entry)
     return target
   }).finally(() => pending.delete(key))
   pending.set(key, work)

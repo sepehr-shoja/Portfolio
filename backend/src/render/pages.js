@@ -80,7 +80,7 @@ export function home(c) {
 
   const content = `<header class="section home-header theme-dark" data-scroll-section>
   <div class="overlay personal-image no-select" data-scroll data-scroll-speed="-3" data-scroll-position="top">
-    ${slotImg(c, 'home.portrait', { bg: 'var(--color-gray)', cls: 'once-in' })}
+    ${slotImg(c, 'home.portrait', { bg: 'var(--color-gray)', cls: 'once-in', loading: 'eager', attrs: 'fetchpriority="high"' })}
   </div>
   ${located}
   ${navBar('home')}

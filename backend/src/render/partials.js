@@ -40,8 +40,8 @@ export function thumbOf(p) {
 /* ---------------------------------------------------------------- images */
 
 /** `.overlay` image; empty src renders a neutral placeholder showing `label`. */
-export function img(src, { label = '', size = '', cls = '', bg = '', attrs = '', alt = '' } = {}) {
-  if (src) return `<img class="overlay overlay-image ${cls}" src="${esc(src)}" alt="${esc(alt)}" loading="lazy" ${attrs}/>`
+export function img(src, { label = '', size = '', cls = '', bg = '', attrs = '', alt = '', loading = 'lazy' } = {}) {
+  if (src) return `<img class="overlay overlay-image ${cls}" src="${esc(src)}" alt="${esc(alt)}" loading="${loading}" ${attrs}/>`
   const style = bg ? ` style="background-color:${esc(bg)}"` : ''
   return `<div class="overlay overlay-image ph ${cls}"${style} ${attrs}><span class="ph-label"><b>${esc(label)}</b><i>${esc(size)}</i></span></div>`
 }
