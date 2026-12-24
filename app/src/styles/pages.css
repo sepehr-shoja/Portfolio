@@ -119,7 +119,17 @@
 .work-filters .filter-row .toggle-row .btn { display: inline-flex; margin-right: 0.5em; }
 .work-filters .filter-row .grid-row .btn { display: inline-flex; margin-left: 0.5em; }
 @media screen and (max-width: 1024px) { .work-filters .filter-row .grid-row { display: none; } }
-@media screen and (max-width: 540px) { .work-filters .filter-row { padding: 0; } .work-filters .filter-row .toggle-row .btn { font-size: 0.85em; } .work-filters .filter-row .toggle-row .btn .btn-text { padding: 0 1.9em; margin-right: 0.15em; } }
+@media screen and (max-width: 1200px) {
+  .work-filters .filter-row .toggle-row { flex-wrap: wrap; min-width: 0; gap: 0.5rem; }
+  .work-filters .filter-row .toggle-row .btn { max-width: 100%; margin: 0; }
+}
+@media screen and (max-width: 540px) {
+  .work-filters .filter-row { padding: 0; }
+  .work-filters .toggle-row .btn-click { min-height: 44px; height: auto; }
+  .work-filters .toggle-row .btn-text { height: auto; padding: 0.6em 0.8em; font-size: 0.875em; line-height: 1.35; }
+  .work-filters .toggle-row .btn-text-inner { overflow-wrap: anywhere; }
+  .work-filters .toggle-row .count-nr { position: static; width: auto; transform: none; vertical-align: super; }
+}
 
 .center-grid-btn { padding-top: calc(var(--section-padding) / 3); padding-bottom: var(--section-padding); }
 .center-grid-btn-home { padding-top: calc(var(--section-padding) / 2); padding-bottom: 0; }
