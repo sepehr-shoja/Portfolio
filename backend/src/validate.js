@@ -86,6 +86,8 @@ export function settings(input, current) {
     version: str(i.version, 60, current.version),
     showLocated: typeof i.showLocated === 'boolean' ? i.showLocated : current.showLocated,
     defaultView: ['grid', 'list'].includes(i.defaultView) ? i.defaultView : current.defaultView,
+    workGridShowText: typeof i.workGridShowText === 'boolean' ? i.workGridShowText : current.workGridShowText === true,
+    workAutoAdvance: typeof i.workAutoAdvance === 'boolean' ? i.workAutoAdvance : current.workAutoAdvance === true,
     socials: Array.isArray(i.socials)
       ? i.socials
           .slice(0, 12)

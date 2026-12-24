@@ -29,8 +29,8 @@ const contactFields = [
 ]
 
 /** Clickable project link: opens the lightbox (barba ignores it, see data-barba-prevent). */
-const projectLink = (p, cls, inner) =>
-  `<a href="/work#${esc(p.slug)}" class="${cls}" data-project="${esc(p.id)}" data-barba-prevent>${inner}</a>`
+const projectLink = (p, cls, inner, label = '') =>
+  `<a href="/work#${esc(p.slug)}" class="${cls}" data-project="${esc(p.id)}" data-barba-prevent${label ? ` aria-label="${esc(label)}"` : ''}>${inner}</a>`
 
 const rowItem = (c, p, cols) => `<li class="${catClass(p, c)} visible">
   <div class="stripe animate"></div>
@@ -43,15 +43,16 @@ const rowItem = (c, p, cols) => `<li class="${catClass(p, c)} visible">
   )}
 </li>`
 
-const tileItem = (c, p) => `<li class="${catClass(p, c)} visible">
+const tileItem = (c, p, showText = true) => `<li class="${catClass(p, c)} visible">
   <div class="single-tile-wrap">
     ${projectLink(
       p,
       'row',
-      `<div class="flex-col"><div class="tile-image">${img(thumbOf(p), { label: p.title, size: 'thumb', bg: p.color })}</div></div>
+      `<div class="flex-col"><div class="tile-image">${img(thumbOf(p), { label: p.title, size: 'thumb', bg: p.color })}</div></div>${showText ? `
       <div class="flex-col"><h4><span>${esc(p.title)}</span></h4><div class="stripe"></div></div>
       <div class="flex-col"><p>${esc(p.services)}</p></div>
-      <div class="flex-col"><p>${esc(p.year)}</p></div>`,
+      <div class="flex-col"><p>${esc(p.year)}</p></div>` : ''}`,
+      showText ? '' : p.title,
     )}
   </div>
 </li>`
@@ -132,6 +133,7 @@ export function work(c) {
   const P = c.projects
   const w = c.t.work
   const grid = c.s.defaultView !== 'list' // default layout: tiles (grid) or rows (list)
+  const showGridText = c.s.workGridShowText === true
   const count = (cat) => P.filter((p) => p.categoryIds.includes(cat.id)).length
 
   const filterBtn = (slug, label, n, active) => `<div class="btn btn-normal filter-btn ${active ? 'active' : ''}" data-filter="${esc(slug)}">
@@ -167,7 +169,7 @@ export function work(c) {
     </div>
   </div>
 </section>
-<section class="section-wrap section-wrap-work" data-scroll-section>
+<section class="section-wrap section-wrap-work" data-scroll-section${c.s.workAutoAdvance === true ? ' data-auto-advance' : ''}>
   <section class="section work-grid small-work-grid grid-fade grid-rows-part${grid ? '' : ' visible'}">
     <div class="container once-in">
       <div class="grid-sub-title">
@@ -182,8 +184,8 @@ export function work(c) {
       </ul>
     </div>
   </section>
-  <section class="section work-tiles grid-fade grid-columns-part${grid ? ' visible' : ''}">
-    <div class="container once-in"><ul>${P.map((p) => tileItem(c, p)).join('\n')}</ul></div>
+  <section class="section work-tiles grid-fade grid-columns-part${grid ? ' visible' : ''}${showGridText ? '' : ' image-only'}">
+    <div class="container once-in"><ul>${P.map((p) => tileItem(c, p, showGridText)).join('\n')}</ul></div>
   </section>
 </section>
 ${footerMain(c)}`

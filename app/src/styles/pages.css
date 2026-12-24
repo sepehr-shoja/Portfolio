@@ -167,6 +167,9 @@
 .work-tiles.grid-columns-part ul li:not(.visible) { display: none; }
 .work-tiles.grid-columns-part ul li.visible { width: auto; }
 .work-tiles.grid-columns-part ul li .single-tile-wrap { padding: 0; }
+.work-tiles.image-only ul li a .flex-col:first-child { padding-bottom: 0; }
+.work-tiles.image-only .ph-label { display: none; }
+.work-tiles.image-only ul li a:focus-visible { outline: 2px solid var(--color-blue); outline-offset: 3px; }
 .work-tiles.grid-columns-part ul li a .tile-image { aspect-ratio: 16 / 9; }
 .work-tiles.grid-columns-part ul li a .tile-image::before { content: none; }
 @media screen and (max-width: 1024px) {

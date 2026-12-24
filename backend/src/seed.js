@@ -83,6 +83,8 @@ export function seed() {
       version: '2026 © Edition',
       showLocated: true,
       defaultView: 'grid',
+      workGridShowText: false,
+      workAutoAdvance: false,
       socials: [
         { label: 'Awwwards', url: '#' },
         { label: 'Instagram', url: '#' },

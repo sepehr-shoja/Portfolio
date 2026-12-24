@@ -228,7 +228,7 @@ const dropField = (label, el, hint) => h('div', { class: 'field' }, label, el, h
 export function settings(view) {
   let saved = structuredClone(S.data.settings)
   let draft
-  const head = header('Site settings', 'Identity, contact details and social links.')
+  const head = header('Site settings', 'Identity, display options and contact details.')
   const fields = h('div')
 
   const update = (key, value) => {
@@ -275,6 +275,10 @@ export function settings(view) {
       simple(key, label, options),
       h('label', { class: 'row' }, toggle(draft[visibility], (v) => update(visibility, v), `Show ${label.toLowerCase()} publicly`), `Show ${label.toLowerCase()} publicly`),
     )
+    const displayToggle = (key, label, hint) => h('label', { class: 'row' },
+      toggle(draft[key], (v) => update(key, v), label),
+      h('span', null, h('b', null, label), h('span', { class: 'muted small', style: { display: 'block' } }, hint)),
+    )
     fields.replaceChildren(
       h('div', { class: 'card' }, h('h2', null, 'Identity & SEO'),
         h('div', { class: 'stack', style: { marginTop: '12px' } },
@@ -287,6 +291,13 @@ export function settings(view) {
         h('div', { class: 'stack' },
           h('div', { class: 'row' }, toggle(draft.showLocated, (v) => update('showLocated', v), 'Show location badge'), h('div', null, h('b', null, '“Located in …” badge on the home hero'), h('div', { class: 'muted small' }, 'Uses the Location field above. When off, the badge and globe are not rendered.'))),
           dropField('Default Work page layout', dropdown({ label: 'Default Work page layout', value: draft.defaultView, options: [{ value: 'grid', label: 'Grid (tiles)' }, { value: 'list', label: 'List (rows)' }], onChange: (v) => update('defaultView', v) }), 'Visitors can still switch; their own choice is remembered in their browser.'),
+        ),
+      ),
+      h('div', { class: 'card' }, h('h2', null, 'Work & project viewer'),
+        h('div', { class: 'stack', style: { marginTop: '12px' } },
+          displayToggle('workGridShowText', 'Show project text in Grid', 'Turn off for an image-only grid. Project details are always visible in the viewer.'),
+          h('a', { href: '#/projects', class: 'small' }, 'Edit project titles and details'),
+          displayToggle('workAutoAdvance', 'Auto-advance projects', 'Go to the next project after 8 seconds on an image. Visitors can pause or navigate manually.'),
         ),
       ),
       h('div', { class: 'card' }, h('h2', null, 'Contact'),
